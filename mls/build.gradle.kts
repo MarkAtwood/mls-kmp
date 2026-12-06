@@ -1,5 +1,6 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 
@@ -55,12 +56,22 @@ kotlin {
         }
     }
 
-    // The same native targets as Quartz. JS/Wasm are missing because AES-GCM there is
-    // only available through the async WebCrypto API, and the engine is synchronous.
+    // The same native and web targets as Quartz and crypto-kmp.
     iosArm64()
     iosSimulatorArm64()
     macosArm64()
     linuxX64()
+
+    js {
+        browser()
+        nodejs { testTask { useMocha { timeout = "10m" } } }
+    }
+
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+        nodejs()
+    }
 
     applyDefaultHierarchyTemplate()
 
@@ -70,6 +81,10 @@ kotlin {
         environment("TEST_RESOURCES_ROOT", resourcesRoot)
         // Propagates the variable into the iOS simulator.
         environment("SIMCTL_CHILD_TEST_RESOURCES_ROOT", resourcesRoot)
+    }
+
+    tasks.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>().configureEach {
+        environment("TEST_RESOURCES_ROOT", resourcesRoot)
     }
 
     // -PmlsKmpSkipSlowTests leaves out the tests that only prove scale, for
@@ -127,7 +142,7 @@ mavenPublishing {
 
     pom {
         name = "MLS (RFC 9420) for Kotlin Multiplatform"
-        description = "Messaging Layer Security (RFC 9420) engine in pure Kotlin Multiplatform for JVM, Android, iOS, macOS & Linux"
+        description = "Messaging Layer Security (RFC 9420) engine in pure Kotlin Multiplatform for JVM, Android, iOS, macOS, Linux, JavaScript & Wasm"
         inceptionYear = "2026"
         url = "https://github.com/vitorpamplona/mls-kmp/"
         licenses {
