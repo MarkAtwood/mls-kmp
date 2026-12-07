@@ -12,7 +12,8 @@ echo "$JAVA_HOME"
 echo "$(java -version)"
 echo "Running test... "
 
-./gradlew jvmTest testAndroidHostTest
+# Warnings are errors here even if ~/.gradle/gradle.properties sets warningsAsErrors=false.
+./gradlew -PwarningsAsErrors=true jvmTest testAndroidHostTest
 
 status=$?
 

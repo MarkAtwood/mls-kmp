@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 plugins {
@@ -18,7 +19,7 @@ allprojects {
         kotlin {
             target("src/**/*.kt")
 
-            ktlint("1.7.1")
+            ktlint("1.8.0")
             licenseHeaderFile(
                 rootProject.file("spotless/copyright.kt"),
                 "@file:|package|import|class|object|sealed|open|interface|abstract ",
@@ -58,4 +59,20 @@ subprojects {
     val klibPathBase = "-Xklib-relative-path-base=${rootDir.absolutePath}"
     tasks.withType<KotlinNativeCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
     tasks.withType<Kotlin2JsCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
+}
+
+// Compiler warnings are errors, on every target and test compilation, and javac's too.
+// -PwarningsAsErrors=false turns it off while iterating locally; the pre-push hook forces it on.
+val warningsAsErrors =
+    providers
+        .gradleProperty("warningsAsErrors")
+        .map { it.toBoolean() }
+        .orElse(true)
+subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(warningsAsErrors)
+    }
+    tasks.withType<JavaCompile>().configureEach {
+        if (warningsAsErrors.get()) options.compilerArgs.add("-Werror")
+    }
 }

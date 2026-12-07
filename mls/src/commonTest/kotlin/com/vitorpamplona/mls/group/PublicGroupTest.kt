@@ -59,7 +59,7 @@ class PublicGroupTest {
         val b = bundle("bob")
         val c = bundle("carol")
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
-        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b, policy), MlsGroup.processWelcome(add.welcomeBytes!!, c, policy))
+        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b, policy), MlsGroup.processWelcome(add.welcomeBytes, c, policy))
     }
 
     /** The view agrees with [member] on everything public: epoch, tree, GroupContext and transcript. */

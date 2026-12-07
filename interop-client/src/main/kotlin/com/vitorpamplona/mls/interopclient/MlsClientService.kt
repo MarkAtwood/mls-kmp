@@ -693,12 +693,16 @@ public class MlsClientService : MLSClientGrpc.MLSClientImplBase() {
             val ctx = info.groupContext
             val proposal: Proposal =
                 when (val type = d.proposalType.toStringUtf8()) {
-                    "add" -> Proposal.Add(keyPackage(d.keyPackage.toByteArray()))
+                    "add" -> {
+                        Proposal.Add(keyPackage(d.keyPackage.toByteArray()))
+                    }
+
                     "remove" -> {
                         val view = PublicGroup.fromGroupInfo(infoBytes, ratchetTree = request.ratchetTree.toByteArray().takeIf { it.isNotEmpty() })
                         Proposal.Remove(leafOf(view.members(), d.removedId.toByteArray()))
                     }
-                    "externalPSK" ->
+
+                    "externalPSK" -> {
                         Proposal.Psk(
                             PreSharedKeyId.External(
                                 d.pskId.toByteArray(),
@@ -706,7 +710,9 @@ public class MlsClientService : MLSClientGrpc.MLSClientImplBase() {
                                     .randomBytes(32),
                             ),
                         )
-                    "resumptionPSK" ->
+                    }
+
+                    "resumptionPSK" -> {
                         Proposal.Psk(
                             PreSharedKeyId.Resumption(
                                 PreSharedKeyId.USAGE_APPLICATION,
@@ -716,9 +722,19 @@ public class MlsClientService : MLSClientGrpc.MLSClientImplBase() {
                                     .randomBytes(32),
                             ),
                         )
-                    "groupContextExtensions" -> Proposal.GroupContextExtensions(d.extensionsList.map { Extension(it.extensionType, it.extensionData.toByteArray()) })
-                    "reinit" -> Proposal.ReInit(d.groupId.toByteArray(), 1, d.cipherSuite, d.extensionsList.map { Extension(it.extensionType, it.extensionData.toByteArray()) })
-                    else -> throw UnsupportedOperationException("Proposal type $type")
+                    }
+
+                    "groupContextExtensions" -> {
+                        Proposal.GroupContextExtensions(d.extensionsList.map { Extension(it.extensionType, it.extensionData.toByteArray()) })
+                    }
+
+                    "reinit" -> {
+                        Proposal.ReInit(d.groupId.toByteArray(), 1, d.cipherSuite, d.extensionsList.map { Extension(it.extensionType, it.extensionData.toByteArray()) })
+                    }
+
+                    else -> {
+                        throw UnsupportedOperationException("Proposal type $type")
+                    }
                 }
             val message = outsiderProposal(info, Sender(SenderType.EXTERNAL, index), proposal, signer.privateKey)
             ProposalResponse.newBuilder().setProposal(message.bytes()).build()

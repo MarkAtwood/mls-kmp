@@ -143,7 +143,7 @@ internal object MlsKmpAuthoredVectors {
         val tree = if (includeTreeInWelcome) null else alice.exportTreeBytes()
         s.members.add(alice)
         s.members.add(MlsGroup.processWelcome(add.welcomeBytes!!, bob, ratchetTree = tree))
-        s.members.add(MlsGroup.processWelcome(add.welcomeBytes!!, carol, ratchetTree = tree))
+        s.members.add(MlsGroup.processWelcome(add.welcomeBytes, carol, ratchetTree = tree))
         for (m in s.members) m.registerPsk(pskId, psk)
 
         val header =
@@ -156,7 +156,7 @@ internal object MlsKmpAuthoredVectors {
                 signaturePriv = passive.signaturePrivateKey.copyOf(32).toHexKey(),
                 encryptionPriv = passive.encryptionPrivateKey.toHexKey(),
                 initPriv = passive.initPrivateKey.toHexKey(),
-                welcome = add.welcomeBytes!!.toHexKey(),
+                welcome = add.welcomeBytes.toHexKey(),
                 ratchetTree = tree?.toHexKey(),
                 initialEpochAuthenticator = alice.epochAuthenticator.toHexKey(),
             )

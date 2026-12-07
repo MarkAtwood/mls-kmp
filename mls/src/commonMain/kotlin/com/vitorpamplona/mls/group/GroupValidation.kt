@@ -92,10 +92,13 @@ internal object GroupValidation {
             val reader = TlsReader(ext.extensionData)
             when (ext.extensionType) {
                 0x0001 -> reader.readOpaqueVarInt()
+
                 // ratchet_tree: every caller decodes it strictly right after
                 // (treeFrom); parsing the largest structure twice buys nothing.
                 0x0002 -> continue
+
                 0x0003 -> repeat(3) { reader.readOpaqueVarInt() }
+
                 0x0005 -> reader.readVectorVarInt { r -> r.readOpaqueVarInt().also { Credential.decodeTls(r) } }
             }
             reader.requireFullyConsumed("Extension ${ext.extensionType}")

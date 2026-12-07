@@ -114,15 +114,20 @@ class TreeOperationsInteropTest {
                         tree.addLeaf(p.keyPackage.leafNode)
                         "add"
                     }
+
                     is Proposal.Remove -> {
                         tree.removeLeaf(p.removedLeafIndex)
                         "remove"
                     }
+
                     is Proposal.Update -> {
                         tree.updateLeaf(v.proposalSender, p.leafNode)
                         "update"
                     }
-                    else -> error("unexpected proposal in vector $idx: $p")
+
+                    else -> {
+                        error("unexpected proposal in vector $idx: $p")
+                    }
                 }
             val writer = TlsWriter()
             tree.encodeTls(writer)

@@ -39,6 +39,8 @@ Quartz's `mls` package and moved here so the engine has no Nostr in it.
   (`PersistedFormatFixtureWriter`), and the old ones never change.
 - `commonMain` and `commonTest` stay free of JVM-only APIs: use `kotlin.concurrent.Volatile`, and
   `assertTrue`, not `assert`, in tests.
+- Compiler warnings (Kotlin, every target and test compilation, and javac) are errors; the
+  pre-push hook forces it, and `-PwarningsAsErrors=false` turns it off locally while iterating.
 - JVM target is 17. Releases follow semantic versioning: marmot-kmp, cordn-kmp and Amethyst pin a
   version and must move together on a breaking change.
 - Commits: conventional commits (`feat:`, `fix:`, …). Never `--no-verify`.

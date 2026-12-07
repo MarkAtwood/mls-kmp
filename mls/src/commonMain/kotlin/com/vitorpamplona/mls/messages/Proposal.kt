@@ -374,14 +374,17 @@ public sealed class Proposal : TlsSerializable {
                 ProposalType.APP_DATA_UPDATE -> {
                     val componentId = reader.readUint16()
                     when (val op = reader.readUint8()) {
-                        AppDataUpdate.Operation.TYPE_UPDATE ->
+                        AppDataUpdate.Operation.TYPE_UPDATE -> {
                             AppDataUpdate.update(componentId, reader.readOpaqueVarInt())
+                        }
 
-                        AppDataUpdate.Operation.TYPE_REMOVE ->
+                        AppDataUpdate.Operation.TYPE_REMOVE -> {
                             AppDataUpdate.remove(componentId)
+                        }
 
-                        else ->
+                        else -> {
                             throw IllegalArgumentException("Unknown AppDataUpdateOperation: $op")
+                        }
                     }
                 }
 

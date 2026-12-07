@@ -40,9 +40,9 @@ class LargeGroupTest {
 
         val add = alice.addMembers(bundles.map { it.keyPackage.toTlsBytes() })
         assertTrue(alice.exportTreeBytes().size > 1 shl 20, "the tree should be over 1 MiB, was ${alice.exportTreeBytes().size}")
-        assertTrue(add.welcomeBytes!!.size > 1 shl 20, "the Welcome should be over 1 MiB, was ${add.welcomeBytes!!.size}")
+        assertTrue(add.welcomeBytes!!.size > 1 shl 20, "the Welcome should be over 1 MiB, was ${add.welcomeBytes.size}")
 
-        val last = MlsGroup.processWelcome(add.welcomeBytes!!, bundles.last())
+        val last = MlsGroup.processWelcome(add.welcomeBytes, bundles.last())
         assertEquals(members + 1, last.memberCount)
         assertContentEquals(alice.epochAuthenticator, last.epochAuthenticator)
 

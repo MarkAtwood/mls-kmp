@@ -210,7 +210,10 @@ class GuideSnippetsTest {
             // region process-message
             when (val result = group.processMessage(bytes)) {
                 is ProcessedMessage.Application -> show(result.message.content.decodeToString())
-                is ProcessedMessage.StagedProposal -> Unit // waits in the pending pool for a commit
+
+                // A proposal waits in the pending pool for a commit.
+                is ProcessedMessage.StagedProposal -> Unit
+
                 is ProcessedMessage.AppliedCommit -> if (result.removedSelf) show("removed") else show("now at epoch ${result.epoch}")
             }
             // endregion
@@ -408,7 +411,7 @@ class GuideSnippetsTest {
         publish(rebooted.commit.welcomeBytes!!) // they join with processWelcome
         // endregion
         assertEquals(2, others.size)
-        val joined = keyPackagesForEveryoneElse.map { MlsGroup.processWelcome(rebooted.commit.welcomeBytes!!, it) }
+        val joined = keyPackagesForEveryoneElse.map { MlsGroup.processWelcome(rebooted.commit.welcomeBytes, it) }
         joined.forEach { assertContentEquals(rebooted.group.epochAuthenticator, it.epochAuthenticator) }
     }
 
