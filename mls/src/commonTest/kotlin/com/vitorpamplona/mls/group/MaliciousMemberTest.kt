@@ -106,7 +106,7 @@ class MaliciousMemberTest {
         val b = bundle("bob", capabilities)
         val c = bundle("carol", capabilities)
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
-        return World(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes!!, c), ds)
+        return World(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes, c), ds)
     }
 
     /**

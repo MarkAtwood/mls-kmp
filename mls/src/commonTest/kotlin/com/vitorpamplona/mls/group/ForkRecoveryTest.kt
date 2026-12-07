@@ -96,7 +96,7 @@ class ForkRecoveryTest {
         val rebooted = f.alice.reboot(listOf(bob.keyPackage.toTlsBytes(), charlie.keyPackage.toTlsBytes()))
 
         val newBob = MlsGroup.processWelcome(rebooted.commit.welcomeBytes!!, bob)
-        val newCharlie = MlsGroup.processWelcome(rebooted.commit.welcomeBytes!!, charlie)
+        val newCharlie = MlsGroup.processWelcome(rebooted.commit.welcomeBytes, charlie)
         assertFalse(rebooted.group.groupId.contentEquals(f.alice.groupId), "a reboot is a new group")
         assertEquals(f.alice.extensions, rebooted.group.extensions)
         assertEquals(1L, rebooted.group.epoch)

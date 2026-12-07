@@ -68,7 +68,7 @@ class RfcFlowsTest {
         val b = keyPackage("bob")
         val c = keyPackage("carol")
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
-        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes!!, c))
+        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes, c))
     }
 
     /** A well-formed GroupContext extension every member satisfies: required_capabilities naming BasicCredential. */
@@ -520,7 +520,7 @@ class RfcFlowsTest {
         val carolKp = t.carol.createKeyPackage("carol".encodeToByteArray(), ByteArray(0))
         val successor = t.alice.reinit(listOf(bobKp.keyPackage.toTlsBytes(), carolKp.keyPackage.toTlsBytes()))
         val bob = MlsGroup.joinSuccessor(successor.commit.welcomeBytes!!, bobKp, predecessor = t.bob)
-        val carol = MlsGroup.joinSuccessor(successor.commit.welcomeBytes!!, carolKp, predecessor = t.carol)
+        val carol = MlsGroup.joinSuccessor(successor.commit.welcomeBytes, carolKp, predecessor = t.carol)
 
         assertContentEquals(newId, bob.groupId)
         assertEquals(1L, bob.epoch)
@@ -544,7 +544,7 @@ class RfcFlowsTest {
         val bobKp = t.bob.createKeyPackage("bob".encodeToByteArray(), ByteArray(0))
         val successor = t.carol.reinit(listOf(aliceKp.keyPackage.toTlsBytes(), bobKp.keyPackage.toTlsBytes()))
         val alice = MlsGroup.joinSuccessor(successor.commit.welcomeBytes!!, aliceKp, predecessor = t.alice)
-        val bob = MlsGroup.joinSuccessor(successor.commit.welcomeBytes!!, bobKp, predecessor = t.bob)
+        val bob = MlsGroup.joinSuccessor(successor.commit.welcomeBytes, bobKp, predecessor = t.bob)
         assertSameEpoch(successor.group, alice, bob)
         assertTalk(alice, bob)
     }

@@ -42,7 +42,7 @@ class PersistedFormatFixtureWriter {
         val c = MlsGroup.createKeyPackage("carol".encodeToByteArray())
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
         val bob = MlsGroup.processWelcome(add.welcomeBytes!!, b)
-        val carol = MlsGroup.processWelcome(add.welcomeBytes!!, c)
+        val carol = MlsGroup.processWelcome(add.welcomeBytes, c)
         alice.processMessage(carol.encrypt("warming the ratchet".encodeToByteArray()))
         // A proposal waiting in alice's pool, so the v4+ layouts carry one.
         alice.processMessage(carol.proposalMessage(carol.proposeSigningKeyRotation()))

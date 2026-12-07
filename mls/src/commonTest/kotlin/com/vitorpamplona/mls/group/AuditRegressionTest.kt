@@ -67,7 +67,7 @@ class AuditRegressionTest {
         val b = bundle("bob")
         val c = bundle("carol")
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
-        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes!!, c))
+        return Trio(alice, MlsGroup.processWelcome(add.welcomeBytes!!, b), MlsGroup.processWelcome(add.welcomeBytes, c))
     }
 
     private fun assertSameEpoch(vararg groups: MlsGroup) {

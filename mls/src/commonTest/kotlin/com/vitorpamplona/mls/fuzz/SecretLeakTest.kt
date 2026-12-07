@@ -77,7 +77,7 @@ class SecretLeakTest {
         val c = MlsGroup.createKeyPackage("carol".encodeToByteArray())
         val add = alice.addMembers(listOf(b.keyPackage.toTlsBytes(), c.keyPackage.toTlsBytes()))
         val bob = MlsGroup.processWelcome(add.welcomeBytes!!, b)
-        val carol = MlsGroup.processWelcome(add.welcomeBytes!!, c)
+        val carol = MlsGroup.processWelcome(add.welcomeBytes, c)
         val secrets = listOf(alice, bob, carol).flatMap { secretsOf(it) } + listOf(b.initPrivateKey, b.encryptionPrivateKey, b.signaturePrivateKey)
         val forbidden = secrets.flatMap { needles(it) }.toSet()
 
@@ -88,7 +88,7 @@ class SecretLeakTest {
                 alice.stageCommit(wireFormat = WireFormat.PRIVATE_MESSAGE).framedCommitBytes.also { alice.clearPendingCommit() },
                 alice.stageCommit().framedCommitBytes.also { alice.clearPendingCommit() },
                 alice.groupInfoMessage(),
-                add.welcomeBytes!!,
+                add.welcomeBytes,
             )
         val messages = mutableListOf<String>()
 
@@ -110,7 +110,7 @@ class SecretLeakTest {
             attempt { MlsGroup.restore(MlsGroupState.decodeTls(mutated)) }
         }
         // Misuse: the wrong bundle, the wrong group, a replay, an old epoch.
-        attempt { MlsGroup.processWelcome(add.welcomeBytes!!, MlsGroup.createKeyPackage("mallory".encodeToByteArray())) }
+        attempt { MlsGroup.processWelcome(add.welcomeBytes, MlsGroup.createKeyPackage("mallory".encodeToByteArray())) }
         attempt { MlsGroup.create("other".encodeToByteArray()).processMessage(corpus[0]) }
         attempt { bob.processMessage(corpus[0]).also { bob.processMessage(corpus[0]) } }
         attempt { carol.decryptFormerEpoch(corpus[0]) }

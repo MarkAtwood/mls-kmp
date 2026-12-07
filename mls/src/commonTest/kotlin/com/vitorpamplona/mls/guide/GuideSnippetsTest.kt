@@ -408,7 +408,7 @@ class GuideSnippetsTest {
         publish(rebooted.commit.welcomeBytes!!) // they join with processWelcome
         // endregion
         assertEquals(2, others.size)
-        val joined = keyPackagesForEveryoneElse.map { MlsGroup.processWelcome(rebooted.commit.welcomeBytes!!, it) }
+        val joined = keyPackagesForEveryoneElse.map { MlsGroup.processWelcome(rebooted.commit.welcomeBytes, it) }
         joined.forEach { assertContentEquals(rebooted.group.epochAuthenticator, it.epochAuthenticator) }
     }
 

@@ -1638,9 +1638,7 @@ public class MlsGroup private constructor(
         var gceCount = 0
         for (p in proposals) {
             when (val q = p.proposal) {
-                is Proposal.Add -> {
-                    Unit
-                }
+                is Proposal.Add -> {}
 
                 is Proposal.Update -> {
                     require(p.senderType == SenderType.MEMBER && isLiveLeaf(p.senderLeafIndex)) { "Update proposal from a non-member" }
@@ -1696,9 +1694,7 @@ public class MlsGroup private constructor(
                     require(committer == null) { "Only an external commit may carry ExternalInit" }
                 }
 
-                is Proposal.AppDataUpdate -> {
-                    Unit
-                }
+                is Proposal.AppDataUpdate -> {}
 
                 is Proposal.Custom -> {
                     require(!Grease.isGrease(q.proposalTypeValue)) { "A GREASE proposal type is never sent (RFC 9420 §13.5)" }
@@ -2591,9 +2587,7 @@ public class MlsGroup private constructor(
                 require(proposal.version >= groupContext.version) { "ReInit to an older protocol version" }
             }
 
-            else -> {
-                Unit
-            }
+            else -> {}
         }
 
         val authenticatedContent = Framing.authenticatedContent(wireFormat, content, signature)
