@@ -487,14 +487,21 @@ class GroupSimulationTest {
             val text =
                 try {
                     when {
-                        behind == 0L -> (m.group.processMessage(msg.bytes) as ProcessedMessage.Application).message.content.decodeToString()
+                        behind == 0L -> {
+                            (m.group.processMessage(msg.bytes) as ProcessedMessage.Application).message.content.decodeToString()
+                        }
+
                         // OpenMLS (MDK, White Noise) reads five epochs back; so must we.
-                        behind in 1..LATE_MESSAGE_WINDOW ->
+                        behind in 1..LATE_MESSAGE_WINDOW -> {
                             m.group
                                 .decryptFormerEpoch(msg.bytes)
                                 .content
                                 .decodeToString()
-                        else -> return
+                        }
+
+                        else -> {
+                            return
+                        }
                     }
                 } catch (t: Throwable) {
                     fail("${m.name} at epoch ${m.group.epoch} could not read \"${msg.text}\": $t")

@@ -4,7 +4,7 @@ kotlin = "2.4.21"
 android-minSdk = "26"
 android-compileSdk = "37"
 mavenPublish = "0.37.0"
-spotless = "8.10.4"
+spotless = "8.12.0"
 kotlinxSerialization = "1.12.0"
 # SHA, HMAC, HKDF, AES-GCM, X25519, Ed25519 and secure random: vitorpamplona/crypto-kmp.
 # From Nostr + Blossom (settings.gradle.kts). 2.1.2 is the first release on both Maven Central and

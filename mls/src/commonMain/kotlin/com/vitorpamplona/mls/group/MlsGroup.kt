@@ -2750,8 +2750,9 @@ public class MlsGroup private constructor(
         val resolved = mutableListOf<PendingProposal>()
         for (proposalOrRef in commit.proposals) {
             when (proposalOrRef) {
-                is ProposalOrRef.Inline ->
+                is ProposalOrRef.Inline -> {
                     resolved.add(PendingProposal(proposalOrRef.proposal, pubMsg.sender.leafIndex))
+                }
 
                 is ProposalOrRef.Reference -> {
                     val match = findPendingProposal(proposalOrRef.proposalRef) ?: return null
@@ -2940,14 +2941,16 @@ public class MlsGroup private constructor(
         for (update in updates) {
             dictionary =
                 when (val operation = update.operation) {
-                    is Proposal.AppDataUpdate.Operation.Update ->
+                    is Proposal.AppDataUpdate.Operation.Update -> {
                         dictionary.with(
                             update.componentId,
                             policy.resolveAppDataUpdate(parentExtensions, update.componentId, parentDictionary[update.componentId], operation.data),
                         )
+                    }
 
-                    Proposal.AppDataUpdate.Operation.Remove ->
+                    Proposal.AppDataUpdate.Operation.Remove -> {
                         dictionary.without(update.componentId)
+                    }
                 }
         }
 

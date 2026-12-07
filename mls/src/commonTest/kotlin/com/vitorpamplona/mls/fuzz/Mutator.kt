@@ -48,49 +48,66 @@ internal class Mutator(
         val b = input.copyOf()
         return when (random.nextInt(9)) {
             // A few bit flips anywhere.
-            0 ->
+            0 -> {
                 b.also {
                     repeat(1 + random.nextInt(4)) { _ ->
                         val i = random.nextInt(b.size)
                         b[i] = (b[i].toInt() xor (1 shl random.nextInt(8))).toByte()
                     }
                 }
+            }
+
             // A byte set to a boundary value: lengths and enums go out of range.
-            1 -> b.also { b[random.nextInt(b.size)] = INTERESTING[random.nextInt(INTERESTING.size)] }
+            1 -> {
+                b.also { b[random.nextInt(b.size)] = INTERESTING[random.nextInt(INTERESTING.size)] }
+            }
+
             // Truncate.
-            2 -> b.copyOf(random.nextInt(b.size))
+            2 -> {
+                b.copyOf(random.nextInt(b.size))
+            }
+
             // Trailing garbage.
-            3 -> b + random.nextBytes(1 + random.nextInt(64))
+            3 -> {
+                b + random.nextBytes(1 + random.nextInt(64))
+            }
+
             // A varint length prefix inflated to its largest 2- or 4-byte value.
-            4 ->
+            4 -> {
                 b.also {
                     val i = random.nextInt(b.size)
                     b[i] = if (random.nextBoolean()) 0x7F else 0xBF.toByte()
                     if (i + 1 < b.size) b[i + 1] = 0xFF.toByte()
                 }
+            }
+
             // Delete a chunk from the middle.
             5 -> {
                 val from = random.nextInt(b.size)
                 val to = minOf(b.size, from + 1 + random.nextInt(32))
                 b.copyOfRange(0, from) + b.copyOfRange(to, b.size)
             }
+
             // Duplicate a chunk.
             6 -> {
                 val from = random.nextInt(b.size)
                 val to = minOf(b.size, from + 1 + random.nextInt(32))
                 b.copyOfRange(0, to) + b.copyOfRange(from, b.size)
             }
+
             // Splice the head of this message onto the tail of another.
             7 -> {
                 val other = others[random.nextInt(others.size)]
                 b.copyOf(random.nextInt(b.size + 1)) + other.copyOfRange(random.nextInt(other.size + 1), other.size)
             }
+
             // Overwrite a run with random bytes.
-            else ->
+            else -> {
                 b.also {
                     val from = random.nextInt(b.size)
                     for (i in from until minOf(b.size, from + 1 + random.nextInt(16))) b[i] = random.nextInt(256).toByte()
                 }
+            }
         }
     }
 
