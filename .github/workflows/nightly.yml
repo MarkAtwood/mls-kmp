@@ -75,6 +75,8 @@ jobs:
       # mls-implementations, at the commit interop-client/src/main/proto/mls_client.proto is vendored from.
       MLS_IMPLEMENTATIONS_REV: 2034fe72e0c805a683ba76165660c834f2a8142a
       OPENMLS_TAG: v0.9.2  # as tools/openmls-verifier/run.sh
+      PROTOC_VERSION: '29.3'
+      PROTOC_SHA256: 3e866620c5be27664f3d2fa2d656b5f3e09b5152b42f1bedbf427b333e90021a
       INTEROP_CONFIGS: welcome_join application commit external_join external_proposals reinit branch
     steps:
       - name: Checkout code
@@ -92,7 +94,12 @@ jobs:
 
       - name: Build the test-runner
         run: |
-          sudo apt-get update -q && sudo apt-get install -y protobuf-compiler
+          # protoc from its release, pinned by hash: the ubuntu-26.04 image's apt sources may
+          # hold no Ubuntu archive (20261207 has only packages.microsoft.com).
+          curl -sSLf -o $RUNNER_TEMP/protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v$PROTOC_VERSION/protoc-$PROTOC_VERSION-linux-x86_64.zip
+          echo "$PROTOC_SHA256  $RUNNER_TEMP/protoc.zip" | sha256sum -c -
+          unzip -q $RUNNER_TEMP/protoc.zip -d $RUNNER_TEMP/protoc
+          export PATH=$RUNNER_TEMP/protoc/bin:$PATH
           # The generators that match the protobuf and grpc versions mls-implementations' go.mod pins.
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.33.0
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.3.0
